@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: dev
 
 resources:
-  - ../../base
-  - api-secret-scelle.yaml
+- ../../base
+- api-secret-scelle.yaml
 
 images:
-  - name: api
-    newName: ghcr.io/nnoepro/plateforme-devops
-    newTag: a11b0614
+- name: api
+  newName: ghcr.io/nnoepro/plateforme-devops
+  newTag: 8b6dd044

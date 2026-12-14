@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "app/**"
+      - ".github/workflows/**"
 
 permissions:
   contents: write
@@ -14,7 +15,6 @@ permissions:
 jobs:
   build-publish-deploy:
     runs-on: ubuntu-latest
-
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -41,7 +41,25 @@ jobs:
           echo "name=ghcr.io/${COMPTE}/${DEPOT}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
-      - name: Construire et publier l'image
+      - name: Construire l'image pour le scan
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
+
+      - name: Scanner l'image avec Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+
+      - name: Publier l'image validée
         uses: docker/build-push-action@v6
         with:
           context: ./app

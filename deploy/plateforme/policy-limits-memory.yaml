@@ -5,18 +5,26 @@ metadata:
   name: require-memory-limits
 spec:
   evaluation:
-    mode: JSON
+    mode: Kubernetes
+
+  autogen:
+    validatingAdmissionPolicy:
+      enabled: true
+
   validationActions:
     - Deny
+
   matchConstraints:
     resourceRules:
       - apiGroups: [""]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
         resources: ["pods"]
+
   matchConditions:
     - name: namespace-dev-or-prod
       expression: "object.metadata.namespace in ['dev', 'prod']"
+
   validations:
     - expression: "object.spec.containers.all(container, has(container.resources) && has(container.resources.limits) && has(container.resources.limits.memory))"
       message: "Chaque conteneur doit definir une limite de memoire (resources.limits.memory)."

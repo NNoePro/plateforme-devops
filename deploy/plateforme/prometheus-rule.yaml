@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: api-slo
+  namespace: supervision
+  labels:
+    release: supervision
+spec:
+  groups:
+    - name: api-slo
+      rules:
+        - record: api:dev:http_5xx_ratio:rate2m
+          expr: |
+            sum(rate(http_requests_total{namespace="dev",status=~"5.."}[2m]))
+            /
+            clamp_min(sum(rate(http_requests_total{namespace="dev"}[2m])), 0.000001)
+
+        - alert: BudgetErreurApi
+          expr: api:dev:http_5xx_ratio:rate2m > 14.4 * 0.01
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Budget d'erreur API DEV dépassé"
+            description: "Le taux d'erreurs HTTP 5xx de l'API DEV dépasse 14,4 % depuis plus d'une minute."

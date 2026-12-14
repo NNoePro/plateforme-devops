@@ -8,6 +8,8 @@ spec:
     mode: Kubernetes
 
   autogen:
+    podControllers:
+      controllers: []
     validatingAdmissionPolicy:
       enabled: true
 
